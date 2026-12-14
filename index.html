@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ગુજરાત TET-1 (૨૦૨૭) MCQ પ્રેક્ટિસ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ટોપ હેડર -->
+    <header class="top-bar">
+      <div class="brand">
+        <button id="backBtn" class="icon-btn hidden" aria-label="પાછળ">←</button>
+        <div>
+          <h1 id="headerTitle">TET-1 (૨૦૨૭) પ્રેક્ટિસ</h1>
+          <p id="headerSub">GCERT D.El.Ed. + ધોરણ ૧ થી ૫ આધારિત</p>
+        </div>
+      </div>
+      <button id="themeToggle" class="icon-btn" title="ડાર્ક/લાઈટ મોડ">🌙</button>
+    </header>
+
+    <!-- સ્ક્રીન ૧ : હોમ સ્ક્રીન (પાંચ વિષયો) -->
+    <main id="homeScreen" class="screen">
+      <div class="welcome-card">
+        <div class="badge">નવો અભ્યાસક્રમ ૨૦૨૫–૨૭</div>
+        <h2>વિષય પસંદ કરો</h2>
+        <p>દરેક વિષયમાં ૫૦–૫૦ પ્રશ્નોના સેટ આપેલા છે. સાચા જવાબ પર લીલો અને ખોટા પર લાલ રંગ સાથે તરત સમજૂતી મળશે.</p>
+      </div>
+      <div id="subjectGrid" class="subject-grid"></div>
+    </main>
+
+    <!-- સ્ક્રીન ૨ : પસંદ કરેલ વિષયના ૫૦-૫૦ પ્રશ્નોના સેટ -->
+    <main id="setsScreen" class="screen hidden">
+      <div id="setsList" class="sets-list"></div>
+    </main>
+
+    <!-- સ્ક્રીન ૩ : ક્વિઝ સ્ક્રીન -->
+    <main id="quizScreen" class="screen hidden">
+      <div class="quiz-status">
+        <span id="progressText">પ્રશ્ન 1 / 50</span>
+        <span id="liveScore" class="score-pill">સાચા: 0</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressBar" class="progress-fill"></div>
+      </div>
+
+      <article class="question-card">
+        <div id="passageBox" class="passage-box hidden"></div>
+        <div id="questionText" class="question-text"></div>
+        <div id="optionsContainer" class="options-list"></div>
+        <div id="explanationBox" class="explanation-box hidden">
+          <div class="exp-title">💡 સમજૂતી:</div>
+          <div id="explanationText"></div>
+        </div>
+      </article>
+
+      <div class="nav-bar">
+        <button id="prevBtn" class="nav-btn secondary">← પાછળ</button>
+        <button id="nextBtn" class="nav-btn primary">આગળ →</button>
+      </div>
+    </main>
+
+    <!-- સ્ક્રીન ૪ : પરિણામ અને ખોટા પ્રશ્નોનું રિવિઝન -->
+    <main id="resultScreen" class="screen hidden">
+      <div class="result-card">
+        <div class="result-emoji" id="resultEmoji">🏆</div>
+        <h2 id="resultTitle">સેટ પૂર્ણ થયો!</h2>
+        <div class="big-score" id="finalScoreText">0 / 50</div>
+        <p id="accuracyText">ચોકસાઈ: 0%</p>
+        <div class="result-stats">
+          <div class="stat-box green"><span id="statRight">0</span><small>સાચા</small></div>
+          <div class="stat-box red"><span id="statWrong">0</span><small>ખોટા</small></div>
+          <div class="stat-box gray"><span id="statSkip">0</span><small>બાકી</small></div>
+        </div>
+        <div class="result-actions">
+          <button id="retryBtn" class="nav-btn secondary">ફરી પ્રયત્ન કરો</button>
+          <button id="homeBtn" class="nav-btn primary">વિષય યાદી</button>
+        </div>
+      </div>
+
+      <div id="wrongSection" class="wrong-section hidden">
+        <h3>❌ ખોટા પડેલા પ્રશ્નોનું રિવિઝન</h3>
+        <div id="wrongList"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- પ્રશ્નોની ડેટા ફાઈલો -->
+<script src="data/balvikas_set1.js"></script>
+  <script src="data/evs_set1.js"></script>
+  <script src="data/maths_set1.js"></script>
+  <script src="data/gujarati_set1.js"></script>
+  <script src="data/english_set1.js"></script>
+  <script src="app.js"></script>
