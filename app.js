@@ -1,4 +1,4 @@
-// TET-1 (2027) વિષયવાર 50-50 MCQ પ્રેક્ટિસ એપ - મુખ્ય લોજિક
+// TET-1 (2027) સ્માર્ટ રેન્ડમ 50 MCQ પ્રેક્ટિસ એપ
 
 const SUBJECTS = [
   { id: "balvikas", title: "બાળ વિકાસ અને શૈક્ષણિક શાસ્ત્ર", icon: "🧠", desc: "GCERT D.El.Ed. + સમાવેશી શિક્ષણ + અધ્યયન" },
@@ -9,13 +9,14 @@ const SUBJECTS = [
 ];
 
 const APP_SETS = window.TET1_SETS || [];
+const QUESTIONS_PER_TEST = 50;
 
 const state = {
   subject: null,
   setId: null,
   questions: [],
   currentIndex: 0,
-  answers: {} // index -> chosenOptionIndex
+  answers: {}
 };
 
 const el = {
@@ -52,6 +53,58 @@ const el = {
   wrongList: document.getElementById("wrongList")
 };
 
+// વિષયના બધા પ્રશ્નો એક પૂલમાં ભેગા કરે
+function getSubjectPool(subjectId) {
+  const pool = [];
+  APP_SETS.filter(st => st.subject === subjectId).forEach((st, sIdx) => {
+    if (Array.isArray(st.questions)) {
+      st.questions.forEach((q, qIdx) => {
+        pool.push({ ...q, _uid: `${st.id || sIdx}_${qIdx}` });
+      });
+    }
+  });
+  return pool;
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function getSeenIds(subjectId) {
+  try {
+    return JSON.parse(localStorage.getItem(`seen_${subjectId}`) || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+
+// રિપીટ ન થાય તે રીતે 50 રેન્ડમ પ્રશ્નો પસંદ કરે
+function pickRandomQuestions(subjectId, pool, count = QUESTIONS_PER_TEST) {
+  const seenIds = getSeenIds(subjectId);
+  const seenSet = new Set(seenIds);
+  const unseen = pool.filter(q => !seenSet.has(q._uid));
+  const limit = Math.min(count, pool.length);
+
+  let selected = [];
+  if (unseen.length >= limit) {
+    selected = shuffleArray(unseen).slice(0, limit);
+    localStorage.setItem(`seen_${subjectId}`, JSON.stringify([...seenIds, ...selected.map(q => q._uid)]));
+  } else {
+    selected = shuffleArray(unseen);
+    const chosenSet = new Set(selected.map(q => q._uid));
+    const need = limit - selected.length;
+    const extra = shuffleArray(pool.filter(q => !chosenSet.has(q._uid))).slice(0, need);
+    selected = shuffleArray([...selected, ...extra]);
+    localStorage.setItem(`seen_${subjectId}`, JSON.stringify(extra.map(q => q._uid)));
+  }
+  return selected;
+}
+
 // થીમ ટોગલ
 function initTheme() {
   const saved = localStorage.getItem("tet1_theme");
@@ -75,37 +128,26 @@ function showScreen(name) {
     if (s) s.classList.add("hidden");
   });
 
+  if (el.headerSub) {
+    el.headerSub.textContent = "";
+    el.headerSub.classList.add("hidden");
+  }
+
   if (name === "home") {
     if (el.homeScreen) el.homeScreen.classList.remove("hidden");
     if (el.backBtn) el.backBtn.classList.add("hidden");
     if (el.headerTitle) el.headerTitle.textContent = "TET 1 MOCK TEST";
-    if (el.headerSub) {
-      el.headerSub.textContent = "";
-      el.headerSub.classList.add("hidden");
-    }
   } else if (name === "sets") {
     if (el.setsScreen) el.setsScreen.classList.remove("hidden");
     if (el.backBtn) el.backBtn.classList.remove("hidden");
     if (el.headerTitle && state.subject) el.headerTitle.textContent = state.subject.title;
-    if (el.headerSub) {
-      el.headerSub.textContent = "";
-      el.headerSub.classList.add("hidden");
-    }
   } else if (name === "quiz") {
     if (el.quizScreen) el.quizScreen.classList.remove("hidden");
     if (el.backBtn) el.backBtn.classList.remove("hidden");
-    if (el.headerSub) {
-      el.headerSub.textContent = "";
-      el.headerSub.classList.add("hidden");
-    }
   } else if (name === "result") {
     if (el.resultScreen) el.resultScreen.classList.remove("hidden");
     if (el.backBtn) el.backBtn.classList.remove("hidden");
     if (el.headerTitle) el.headerTitle.textContent = "પરિણામ અને સમીક્ષા";
-    if (el.headerSub) {
-      el.headerSub.textContent = "";
-      el.headerSub.classList.add("hidden");
-    }
   }
 }
 
@@ -113,8 +155,9 @@ if (el.backBtn) {
   el.backBtn.addEventListener("click", () => {
     if ((el.quizScreen && !el.quizScreen.classList.contains("hidden")) ||
         (el.resultScreen && !el.resultScreen.classList.contains("hidden"))) {
-      showScreen("sets");
+      openSubject(state.subject);
     } else if (el.setsScreen && !el.setsScreen.classList.contains("hidden")) {
+      renderHome();
       showScreen("home");
     }
   });
@@ -124,7 +167,7 @@ function renderHome() {
   if (!el.subjectGrid) return;
   el.subjectGrid.innerHTML = "";
   SUBJECTS.forEach(sub => {
-    const countSets = APP_SETS.filter(st => st.subject === sub.id).length;
+    const totalQs = getSubjectPool(sub.id).length;
     const card = document.createElement("div");
     card.className = "subject-card";
     card.innerHTML = `
@@ -133,7 +176,7 @@ function renderHome() {
         <div>
           <div class="sub-title">${sub.title}</div>
           <div class="sub-meta">${sub.desc}</div>
-          <div class="sub-meta"><strong>ઉપલબ્ધ સેટ: ${countSets}</strong></div>
+          <div class="sub-meta"><strong>કુલ પ્રશ્ન બેંક: ${totalQs} MCQ</strong></div>
         </div>
       </div>
       <div>›</div>
@@ -145,46 +188,65 @@ function renderHome() {
 
 function openSubject(sub) {
   state.subject = sub;
-  const sets = APP_SETS.filter(st => st.subject === sub.id);
+  const pool = getSubjectPool(sub.id);
   if (!el.setsList) return;
   el.setsList.innerHTML = "";
 
-  if (sets.length === 0) {
+  if (pool.length === 0) {
     el.setsList.innerHTML = `
       <div class="question-card">
-        <p>આ વિષયના ૫૦ પ્રશ્નોનો સેટ હજુ ઉમેરવાનો બાકી છે. ટૂંક સમયમાં નવો સેટ ઉમેરી શકાશે.</p>
+        <p>આ વિષયના પ્રશ્નો હજુ ઉમેરવાના બાકી છે. ટૂંક સમયમાં ઉમેરાશે.</p>
       </div>
     `;
   } else {
-    sets.forEach(st => {
-      const best = localStorage.getItem(`best_${st.id}`);
-      const card = document.createElement("div");
-      card.className = "set-card";
-      card.innerHTML = `
+    const seenIds = getSeenIds(sub.id);
+    const seenSet = new Set(seenIds);
+    const unseenCount = pool.filter(q => !seenSet.has(q._uid)).length;
+    const testSize = Math.min(QUESTIONS_PER_TEST, pool.length);
+    const best = localStorage.getItem(`best_${sub.id}`);
+
+    const mainCard = document.createElement("div");
+    mainCard.className = "set-card";
+    mainCard.innerHTML = `
+      <div>
+        <div class="sub-title">🎲 નવો ${testSize} MCQ રેન્ડમ ટેસ્ટ</div>
+        <div class="sub-meta">કુલ બેંક: ${pool.length} પ્રશ્નો • બાકી નવા પ્રશ્નો: ${unseenCount}</div>
+        <div class="sub-meta">${best !== null ? `શ્રેષ્ઠ સ્કોર: ${best}/${testSize}` : "દર વખતે નવા ૫૦ પ્રશ્નો આવશે"}</div>
+      </div>
+      <div class="score-pill">શરૂ કરો</div>
+    `;
+    mainCard.addEventListener("click", () => startRandomTest(sub));
+    el.setsList.appendChild(mainCard);
+
+    if (seenIds.length > 0) {
+      const resetCard = document.createElement("div");
+      resetCard.className = "set-card";
+      resetCard.innerHTML = `
         <div>
-          <div class="sub-title">${st.setName}</div>
-          <div class="sub-meta">કુલ પ્રશ્નો: ${st.questions.length} ${best !== null ? `• શ્રેષ્ઠ સ્કોર: ${best}/${st.questions.length}` : "• હજુ રમ્યા નથી"}</div>
+          <div class="sub-title">🔄 પ્રશ્ન ચક્ર રિસેટ કરો</div>
+          <div class="sub-meta">તમે અત્યાર સુધી ${pool.length - unseenCount} / ${pool.length} પ્રશ્નો રમ્યા છે</div>
         </div>
-        <div class="score-pill">શરૂ કરો</div>
+        <div class="score-pill">રિસેટ</div>
       `;
-      card.addEventListener("click", () => startSet(st));
-      el.setsList.appendChild(card);
-    });
+      resetCard.addEventListener("click", () => {
+        localStorage.removeItem(`seen_${sub.id}`);
+        openSubject(sub);
+      });
+      el.setsList.appendChild(resetCard);
+    }
   }
   showScreen("sets");
 }
 
-function startSet(st) {
-  if (!st || !Array.isArray(st.questions) || st.questions.length === 0) return;
-  state.setId = st.id;
-  state.questions = st.questions;
+function startRandomTest(sub) {
+  const pool = getSubjectPool(sub.id);
+  if (pool.length === 0) return;
+
+  state.setId = sub.id;
+  state.questions = pickRandomQuestions(sub.id, pool, QUESTIONS_PER_TEST);
   state.currentIndex = 0;
   state.answers = {};
-  if (el.headerTitle) el.headerTitle.textContent = st.setName;
-  if (el.headerSub) {
-    el.headerSub.textContent = "";
-    el.headerSub.classList.add("hidden");
-  }
+  if (el.headerTitle) el.headerTitle.textContent = `${sub.title}`;
   showScreen("quiz");
   renderQuestion();
 }
@@ -339,10 +401,7 @@ function showResult() {
 
 if (el.retryBtn) {
   el.retryBtn.addEventListener("click", () => {
-    state.currentIndex = 0;
-    state.answers = {};
-    showScreen("quiz");
-    renderQuestion();
+    if (state.subject) startRandomTest(state.subject);
   });
 }
 

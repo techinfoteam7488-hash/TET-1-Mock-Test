@@ -3,31 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ગુજરાત TET-1 MCQ પ્રેક્ટિસ</title>
+  <title>ગુજરાત TET-1 (૨૦૨૭) MCQ પ્રેક્ટિસ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="icon-192.png" />
 <meta name="theme-color" content="#0b57d0" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="top-bar top-bar-centered">
-  <div class="brand-center">
-    <button id="backBtn" class="icon-btn hidden" aria-label="પાછળ">←</button>
-    <h1 id="headerTitle">TET 1 MOCK TEST</h1>
-  </div>
-  <button id="themeToggle" class="icon-btn theme-btn-abs" title="ડાર્ક/વાઈટ મોડ">🌙</button>
-</header>
+  <div class="app-shell">
+    <!-- ટોપ હેડર -->
+    <header class="top-bar">
+      <div class="brand">
+        <button id="backBtn" class="icon-btn hidden" aria-label="પાછળ">←</button>
+        <div>
+          <h1 id="headerTitle">TET-1 (૨૦૨૭) પ્રેક્ટિસ</h1>
+          <p id="headerSub">GCERT D.El.Ed. + ધોરણ ૧ થી ૫ આધારિત</p>
+        </div>
+      </div>
+      <button id="themeToggle" class="icon-btn" title="ડાર્ક/લાઈટ મોડ">🌙</button>
+    </header>
 
-<main id="homeScreen" class="screen">
-  <div class="welcome-card">
-    <div class="badge">નવો અભ્યાસક્રમ 2027</div>
-    <h2>વિષય પસંદ કરો</h2>
-  </div>
-  <div id="subjectGrid" class="subject-grid"></div>
-</main>
+    <!-- સ્ક્રીન ૧ : હોમ સ્ક્રીન (પાંચ વિષયો) -->
+    <main id="homeScreen" class="screen">
+      <div class="welcome-card">
+        <div class="badge">નવો અભ્યાસક્રમ ૨૦૨૫–૨૭</div>
+        <h2>વિષય પસંદ કરો</h2>
+        <p>દરેક વિષયમાં ૫૦–૫૦ પ્રશ્નોના સેટ આપેલા છે. સાચા જવાબ પર લીલો અને ખોટા પર લાલ રંગ સાથે તરત સમજૂતી મળશે.</p>
+      </div>
       <div id="subjectGrid" class="subject-grid"></div>
     </main>
 
@@ -89,8 +94,13 @@
 
   <!-- પ્રશ્નોની ડેટા ફાઈલો -->
 <script src="balvikas_set1.js"></script>
+<script src="balvikas_200.js"></script>
 <script src="evs_set1.js"></script>
+<script src="evs_200.js"></script>
 <script src="maths_set1.js"></script>
+<script src="maths_200.js"></script>
 <script src="gujarati_set1.js"></script>
+<script src="gujarati_200.js"></script>
 <script src="english_set1.js"></script>
+<script src="english_200.js"></script>
 <script src="app.js"></script>
