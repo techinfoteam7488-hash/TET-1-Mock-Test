@@ -74,12 +74,12 @@ function showScreen(name) {
     el.homeScreen.classList.remove("hidden");
     el.backBtn.classList.add("hidden");
     el.headerTitle.textContent = "TET-1 (૨૦૨૭) પ્રેક્ટિસ";
-    el.headerSub.textContent = "વિષયવાર ૫૦–૫૦ પ્રશ્નોના સેટ";
+    if (el.headerSub) el.headerSub.textContent = "";
   } else if (name === "sets") {
     el.setsScreen.classList.remove("hidden");
     el.backBtn.classList.remove("hidden");
     el.headerTitle.textContent = state.subject.title;
-    el.headerSub.textContent = "પ્રેક્ટિસ કરવા માટે સેટ પસંદ કરો";
+    if (el.headerSub) el.headerSub.textContent = "પ્રેક્ટિસ કરવા માટે સેટ પસંદ કરો";
   } else if (name === "quiz") {
     el.quizScreen.classList.remove("hidden");
     el.backBtn.classList.remove("hidden");
@@ -156,7 +156,7 @@ function startSet(st) {
   state.currentIndex = 0;
   state.answers = {};
   el.headerTitle.textContent = st.setName;
-  el.headerSub.textContent = state.subject.title;
+  if (el.headerSub) el.headerSub.textContent = state.subject.title;
   showScreen("quiz");
   renderQuestion();
 }
