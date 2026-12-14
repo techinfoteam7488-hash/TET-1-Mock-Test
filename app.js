@@ -55,50 +55,73 @@ const el = {
 // થીમ ટોગલ
 function initTheme() {
   const saved = localStorage.getItem("tet1_theme");
-  if (saved === "dark") {
+  if (saved === "dark" && document.body) {
     document.body.classList.add("dark");
-    el.themeToggle.textContent = "☀️";
+    if (el.themeToggle) el.themeToggle.textContent = "☀️";
   }
 }
 
-el.themeToggle.addEventListener("click", () => {
-  document.body.classList.toggle("dark");
-  const isDark = document.body.classList.contains("dark");
-  localStorage.setItem("tet1_theme", isDark ? "dark" : "light");
-  el.themeToggle.textContent = isDark ? "☀️" : "🌙";
-});
+if (el.themeToggle) {
+  el.themeToggle.addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+    const isDark = document.body.classList.contains("dark");
+    localStorage.setItem("tet1_theme", isDark ? "dark" : "light");
+    el.themeToggle.textContent = isDark ? "☀️" : "🌙";
+  });
+}
 
 function showScreen(name) {
-  [el.homeScreen, el.setsScreen, el.quizScreen, el.resultScreen].forEach(s => s.classList.add("hidden"));
+  [el.homeScreen, el.setsScreen, el.quizScreen, el.resultScreen].forEach(s => {
+    if (s) s.classList.add("hidden");
+  });
+
   if (name === "home") {
-    el.homeScreen.classList.remove("hidden");
-    el.backBtn.classList.add("hidden");
-    el.headerTitle.textContent = "TET-1 (૨૦૨૭) પ્રેક્ટિસ";
-    if (el.headerSub) el.headerSub.textContent = "";
+    if (el.homeScreen) el.homeScreen.classList.remove("hidden");
+    if (el.backBtn) el.backBtn.classList.add("hidden");
+    if (el.headerTitle) el.headerTitle.textContent = "TET 1 MOCK TEST";
+    if (el.headerSub) {
+      el.headerSub.textContent = "";
+      el.headerSub.classList.add("hidden");
+    }
   } else if (name === "sets") {
-    el.setsScreen.classList.remove("hidden");
-    el.backBtn.classList.remove("hidden");
-    el.headerTitle.textContent = state.subject.title;
-    if (el.headerSub) el.headerSub.textContent = "પ્રેક્ટિસ કરવા માટે સેટ પસંદ કરો";
+    if (el.setsScreen) el.setsScreen.classList.remove("hidden");
+    if (el.backBtn) el.backBtn.classList.remove("hidden");
+    if (el.headerTitle && state.subject) el.headerTitle.textContent = state.subject.title;
+    if (el.headerSub) {
+      el.headerSub.textContent = "";
+      el.headerSub.classList.add("hidden");
+    }
   } else if (name === "quiz") {
-    el.quizScreen.classList.remove("hidden");
-    el.backBtn.classList.remove("hidden");
+    if (el.quizScreen) el.quizScreen.classList.remove("hidden");
+    if (el.backBtn) el.backBtn.classList.remove("hidden");
+    if (el.headerSub) {
+      el.headerSub.textContent = "";
+      el.headerSub.classList.add("hidden");
+    }
   } else if (name === "result") {
-    el.resultScreen.classList.remove("hidden");
-    el.backBtn.classList.remove("hidden");
-    el.headerTitle.textContent = "પરિણામ અને સમીક્ષા";
+    if (el.resultScreen) el.resultScreen.classList.remove("hidden");
+    if (el.backBtn) el.backBtn.classList.remove("hidden");
+    if (el.headerTitle) el.headerTitle.textContent = "પરિણામ અને સમીક્ષા";
+    if (el.headerSub) {
+      el.headerSub.textContent = "";
+      el.headerSub.classList.add("hidden");
+    }
   }
 }
 
-el.backBtn.addEventListener("click", () => {
-  if (!el.quizScreen.classList.contains("hidden") || !el.resultScreen.classList.contains("hidden")) {
-    showScreen("sets");
-  } else if (!el.setsScreen.classList.contains("hidden")) {
-    showScreen("home");
-  }
-});
+if (el.backBtn) {
+  el.backBtn.addEventListener("click", () => {
+    if ((el.quizScreen && !el.quizScreen.classList.contains("hidden")) ||
+        (el.resultScreen && !el.resultScreen.classList.contains("hidden"))) {
+      showScreen("sets");
+    } else if (el.setsScreen && !el.setsScreen.classList.contains("hidden")) {
+      showScreen("home");
+    }
+  });
+}
 
 function renderHome() {
+  if (!el.subjectGrid) return;
   el.subjectGrid.innerHTML = "";
   SUBJECTS.forEach(sub => {
     const countSets = APP_SETS.filter(st => st.subject === sub.id).length;
@@ -123,6 +146,7 @@ function renderHome() {
 function openSubject(sub) {
   state.subject = sub;
   const sets = APP_SETS.filter(st => st.subject === sub.id);
+  if (!el.setsList) return;
   el.setsList.innerHTML = "";
 
   if (sets.length === 0) {
@@ -151,38 +175,46 @@ function openSubject(sub) {
 }
 
 function startSet(st) {
+  if (!st || !Array.isArray(st.questions) || st.questions.length === 0) return;
   state.setId = st.id;
   state.questions = st.questions;
   state.currentIndex = 0;
   state.answers = {};
-  el.headerTitle.textContent = st.setName;
-  if (el.headerSub) el.headerSub.textContent = state.subject.title;
+  if (el.headerTitle) el.headerTitle.textContent = st.setName;
+  if (el.headerSub) {
+    el.headerSub.textContent = "";
+    el.headerSub.classList.add("hidden");
+  }
   showScreen("quiz");
   renderQuestion();
 }
 
 function renderQuestion() {
   const q = state.questions[state.currentIndex];
+  if (!q) return;
   const total = state.questions.length;
   const idx = state.currentIndex;
 
-  el.progressText.textContent = `પ્રશ્ન ${idx + 1} / ${total}`;
-  el.progressBar.style.width = `${((idx + 1) / total) * 100}%`;
+  if (el.progressText) el.progressText.textContent = `પ્રશ્ન ${idx + 1} / ${total}`;
+  if (el.progressBar) el.progressBar.style.width = `${((idx + 1) / total) * 100}%`;
 
   let rightSoFar = 0;
   Object.entries(state.answers).forEach(([k, v]) => {
-    if (state.questions[Number(k)].ans === v) rightSoFar++;
+    if (state.questions[Number(k)] && state.questions[Number(k)].ans === v) rightSoFar++;
   });
-  el.liveScore.textContent = `સાચા: ${rightSoFar}`;
+  if (el.liveScore) el.liveScore.textContent = `સાચા: ${rightSoFar}`;
 
-  if (q.passage) {
-    el.passageBox.textContent = q.passage;
-    el.passageBox.classList.remove("hidden");
-  } else {
-    el.passageBox.classList.add("hidden");
+  if (el.passageBox) {
+    if (q.passage) {
+      el.passageBox.textContent = q.passage;
+      el.passageBox.classList.remove("hidden");
+    } else {
+      el.passageBox.classList.add("hidden");
+    }
   }
 
-  el.questionText.textContent = `${idx + 1}. ${q.q}`;
+  if (el.questionText) el.questionText.textContent = `${idx + 1}. ${q.q}`;
+  if (!el.optionsContainer) return;
   el.optionsContainer.innerHTML = "";
 
   const chosen = state.answers[idx];
@@ -210,32 +242,38 @@ function renderQuestion() {
     el.optionsContainer.appendChild(btn);
   });
 
-  if (hasAnswered && q.exp) {
-    el.explanationText.textContent = q.exp;
-    el.explanationBox.classList.remove("hidden");
-  } else {
-    el.explanationBox.classList.add("hidden");
+  if (el.explanationBox && el.explanationText) {
+    if (hasAnswered && q.exp) {
+      el.explanationText.textContent = q.exp;
+      el.explanationBox.classList.remove("hidden");
+    } else {
+      el.explanationBox.classList.add("hidden");
+    }
   }
 
-  el.prevBtn.disabled = idx === 0;
-  el.nextBtn.textContent = idx === total - 1 ? "પરિણામ જુઓ ✓" : "આગળ →";
+  if (el.prevBtn) el.prevBtn.disabled = idx === 0;
+  if (el.nextBtn) el.nextBtn.textContent = idx === total - 1 ? "પરિણામ જુઓ ✓" : "આગળ →";
 }
 
-el.prevBtn.addEventListener("click", () => {
-  if (state.currentIndex > 0) {
-    state.currentIndex--;
-    renderQuestion();
-  }
-});
+if (el.prevBtn) {
+  el.prevBtn.addEventListener("click", () => {
+    if (state.currentIndex > 0) {
+      state.currentIndex--;
+      renderQuestion();
+    }
+  });
+}
 
-el.nextBtn.addEventListener("click", () => {
-  if (state.currentIndex < state.questions.length - 1) {
-    state.currentIndex++;
-    renderQuestion();
-  } else {
-    showResult();
-  }
-});
+if (el.nextBtn) {
+  el.nextBtn.addEventListener("click", () => {
+    if (state.currentIndex < state.questions.length - 1) {
+      state.currentIndex++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  });
+}
 
 function showResult() {
   const total = state.questions.length;
@@ -261,51 +299,59 @@ function showResult() {
   }
 
   const pct = total > 0 ? Math.round((right / total) * 100) : 0;
-  el.finalScoreText.textContent = `${right} / ${total}`;
-  el.accuracyText.textContent = `ચોકસાઈ: ${pct}%`;
-  el.statRight.textContent = String(right);
-  el.statWrong.textContent = String(wrong);
-  el.statSkip.textContent = String(skip);
+  if (el.finalScoreText) el.finalScoreText.textContent = `${right} / ${total}`;
+  if (el.accuracyText) el.accuracyText.textContent = `ચોકસાઈ: ${pct}%`;
+  if (el.statRight) el.statRight.textContent = String(right);
+  if (el.statWrong) el.statWrong.textContent = String(wrong);
+  if (el.statSkip) el.statSkip.textContent = String(skip);
 
-  if (pct >= 80) {
-    el.resultEmoji.textContent = "🏆";
-    el.resultTitle.textContent = "અદભુત પ્રદર્શન!";
-  } else if (pct >= 60) {
-    el.resultEmoji.textContent = "👍";
-    el.resultTitle.textContent = "ખૂબ સારો પ્રયત્ન!";
-  } else {
-    el.resultEmoji.textContent = "📘";
-    el.resultTitle.textContent = "રિવિઝનથી વધુ સારું થશે!";
+  if (el.resultEmoji && el.resultTitle) {
+    if (pct >= 80) {
+      el.resultEmoji.textContent = "🏆";
+      el.resultTitle.textContent = "અદભુત પ્રદર્શન!";
+    } else if (pct >= 60) {
+      el.resultEmoji.textContent = "👍";
+      el.resultTitle.textContent = "ખૂબ સારો પ્રયત્ન!";
+    } else {
+      el.resultEmoji.textContent = "📘";
+      el.resultTitle.textContent = "રિવિઝનથી વધુ સારું થશે!";
+    }
   }
 
-  if (wrongItems.length > 0) {
-    el.wrongSection.classList.remove("hidden");
-    el.wrongList.innerHTML = wrongItems.map(item => `
-      <div class="wrong-item">
-        <div><strong>પ્ર. ${item.num}:</strong> ${item.q}</div>
-        <div style="color: var(--red-text); margin-top: 4px;">તમારો જવાબ: (${item.tags[item.chosen]}) ${item.opts[item.chosen]}</div>
-        <div style="color: var(--green-text);">સાચો જવાબ: (${item.tags[item.ans]}) ${item.opts[item.ans]}</div>
-        ${item.exp ? `<div style="margin-top: 6px;"><strong>સમજૂતી:</strong> ${item.exp}</div>` : ""}
-      </div>
-    `).join("");
-  } else {
-    el.wrongSection.classList.add("hidden");
+  if (el.wrongSection && el.wrongList) {
+    if (wrongItems.length > 0) {
+      el.wrongSection.classList.remove("hidden");
+      el.wrongList.innerHTML = wrongItems.map(item => `
+        <div class="wrong-item">
+          <div><strong>પ્ર. ${item.num}:</strong> ${item.q}</div>
+          <div style="color: var(--red-text); margin-top: 4px;">તમારો જવાબ: (${item.tags[item.chosen]}) ${item.opts[item.chosen]}</div>
+          <div style="color: var(--green-text);">સાચો જવાબ: (${item.tags[item.ans]}) ${item.opts[item.ans]}</div>
+          ${item.exp ? `<div style="margin-top: 6px;"><strong>સમજૂતી:</strong> ${item.exp}</div>` : ""}
+        </div>
+      `).join("");
+    } else {
+      el.wrongSection.classList.add("hidden");
+    }
   }
 
   showScreen("result");
 }
 
-el.retryBtn.addEventListener("click", () => {
-  state.currentIndex = 0;
-  state.answers = {};
-  showScreen("quiz");
-  renderQuestion();
-});
+if (el.retryBtn) {
+  el.retryBtn.addEventListener("click", () => {
+    state.currentIndex = 0;
+    state.answers = {};
+    showScreen("quiz");
+    renderQuestion();
+  });
+}
 
-el.homeBtn.addEventListener("click", () => {
-  renderHome();
-  showScreen("home");
-});
+if (el.homeBtn) {
+  el.homeBtn.addEventListener("click", () => {
+    renderHome();
+    showScreen("home");
+  });
+}
 
 initTheme();
 renderHome();
