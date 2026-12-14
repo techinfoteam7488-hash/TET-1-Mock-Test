@@ -13,26 +13,21 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- ટોપ હેડર -->
-    <header class="top-bar">
-      <div class="brand">
-        <button id="backBtn" class="icon-btn hidden" aria-label="પાછળ">←</button>
-        <div>
-          <h1 id="headerTitle">TET-1 (૨૦૨૭) પ્રેક્ટિસ</h1>
-          <p id="headerSub">GCERT D.El.Ed. + ધોરણ ૧ થી ૫ આધારિત</p>
-        </div>
-      </div>
-      <button id="themeToggle" class="icon-btn" title="ડાર્ક/લાઈટ મોડ">🌙</button>
-    </header>
+  <header class="top-bar top-bar-centered">
+  <div class="brand-center">
+    <button id="backBtn" class="icon-btn hidden" aria-label="પાછળ">←</button>
+    <h1 id="headerTitle">TET 1 MOCK TEST</h1>
+  </div>
+  <button id="themeToggle" class="icon-btn theme-btn-abs" title="ડાર્ક/વાઈટ મોડ">🌙</button>
+</header>
 
-    <!-- સ્ક્રીન ૧ : હોમ સ્ક્રીન (પાંચ વિષયો) -->
-    <main id="homeScreen" class="screen">
-      <div class="welcome-card">
-        <div class="badge">નવો અભ્યાસક્રમ ૨૦૨૫–૨૭</div>
-        <h2>વિષય પસંદ કરો</h2>
-        <p>દરેક વિષયમાં ૫૦–૫૦ પ્રશ્નોના સેટ આપેલા છે. સાચા જવાબ પર લીલો અને ખોટા પર લાલ રંગ સાથે તરત સમજૂતી મળશે.</p>
-      </div>
+<main id="homeScreen" class="screen">
+  <div class="welcome-card">
+    <div class="badge">નવો અભ્યાસક્રમ ૨૦૨૭</div>
+    <h2>વિષય પસંદ કરો</h2>
+  </div>
+  <div id="subjectGrid" class="subject-grid"></div>
+</main>
       <div id="subjectGrid" class="subject-grid"></div>
     </main>
 
